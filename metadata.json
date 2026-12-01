@@ -1,0 +1,6 @@
+{
+  "name": "Qibla Pro",
+  "description": "Premium Offline Qibla Finder with Islamic geometric design, Urdu RTL support, Light/Dark themes, and DataStore preferences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
