@@ -252,30 +252,30 @@ class QiblaMathUnitTest {
     assertNotNull(atKaaba)
     assertEquals(0.0, atKaaba!!, 0.01)
 
-    // Multan, Pakistan (30.1575, 71.5249) -> ~3,290 km
+    // Multan, Pakistan (30.1575, 71.5249) -> 3,306.41 km
     val multanKm = QiblaMath.calculateDistanceToKaabaKm(30.1575, 71.5249)
     assertNotNull(multanKm)
-    assertEquals(3290.0, multanKm!!, 25.0)
+    assertEquals(3306.41, multanKm!!, 1.0)
 
-    // Lahore, Pakistan (31.5204, 74.3587) -> ~3,590 km
+    // Lahore, Pakistan (31.5204, 74.3587) -> 3,598.44 km
     val lahoreKm = QiblaMath.calculateDistanceToKaabaKm(31.5204, 74.3587)
     assertNotNull(lahoreKm)
-    assertEquals(3590.0, lahoreKm!!, 25.0)
+    assertEquals(3598.44, lahoreKm!!, 1.0)
 
-    // Karachi, Pakistan (24.8607, 67.0011) -> ~2,760 km
+    // Karachi, Pakistan (24.8607, 67.0011) -> 2,800.05 km
     val karachiKm = QiblaMath.calculateDistanceToKaabaKm(24.8607, 67.0011)
     assertNotNull(karachiKm)
-    assertEquals(2760.0, karachiKm!!, 25.0)
+    assertEquals(2800.05, karachiKm!!, 1.0)
 
-    // London, UK (51.5074, -0.1278) -> ~4,785 km
+    // London, UK (51.5074, -0.1278) -> 4,793.78 km
     val londonKm = QiblaMath.calculateDistanceToKaabaKm(51.5074, -0.1278)
     assertNotNull(londonKm)
-    assertEquals(4785.0, londonKm!!, 30.0)
+    assertEquals(4793.78, londonKm!!, 1.0)
 
-    // New York, USA (40.7128, -74.0060) -> ~10,295 km
+    // New York, USA (40.7128, -74.0060) -> 10,306.32 km
     val newYorkKm = QiblaMath.calculateDistanceToKaabaKm(40.7128, -74.0060)
     assertNotNull(newYorkKm)
-    assertEquals(10295.0, newYorkKm!!, 35.0)
+    assertEquals(10306.32, newYorkKm!!, 1.0)
 
     // Invalid coordinates never produce fabricated distances
     assertNull(QiblaMath.calculateDistanceToKaabaKm(91.0, 39.8262))

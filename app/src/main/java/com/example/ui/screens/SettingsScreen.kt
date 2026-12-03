@@ -458,7 +458,9 @@ private fun SelectableOptionChip(
 ) {
   val qiblaColors = LocalQiblaColors.current
   Surface(
-    modifier = modifier.minimumInteractiveComponentSize().clickable(onClick = onClick),
+    selected = selected,
+    onClick = onClick,
+    modifier = modifier.minimumInteractiveComponentSize(),
     shape = MaterialTheme.shapes.small,
     color = if (selected) qiblaColors.goldContainer else MaterialTheme.colorScheme.surfaceContainer,
     border =
@@ -468,7 +470,7 @@ private fun SelectableOptionChip(
       ),
   ) {
     Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
       horizontalArrangement = Arrangement.Center,
       verticalAlignment = Alignment.CenterVertically,
     ) {

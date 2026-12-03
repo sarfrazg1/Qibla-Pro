@@ -6,8 +6,11 @@ import android.hardware.SensorManager
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -260,7 +263,7 @@ class QiblaProRobolectricTest {
         composeTestRule.onAllNodes(hasText("260.", substring = true)).fetchSemanticsNodes().isNotEmpty()
       }
       composeTestRule.onNode(hasText("260.", substring = true)).performScrollTo().assertIsDisplayed()
-      composeTestRule.onNode(hasText("3,29", substring = true)).performScrollTo().assertIsDisplayed()
+      composeTestRule.onNode(hasText("3,306", substring = true)).performScrollTo().assertIsDisplayed()
 
       // 3. Navigate to Calibration Screen -> ad banner is NOT shown here
       composeTestRule.onNodeWithTag("nav_tab_calibrate").performClick()
@@ -276,9 +279,14 @@ class QiblaProRobolectricTest {
       composeTestRule.onNodeWithTag("settings_screen").assertIsDisplayed()
       composeTestRule.onNodeWithTag("ad_banner_slot").assertIsDisplayed()
       composeTestRule.onNodeWithTag("tolerance_option_1").performScrollTo().performClick()
-      composeTestRule.waitUntil(timeoutMillis = 3_000) {
-        viewModel.uiState.value.preferences.alignmentToleranceDegrees == 1.0
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        composeTestRule
+          .onAllNodes(hasTestTag("tolerance_option_1") and isSelected())
+          .fetchSemanticsNodes()
+          .isNotEmpty()
       }
+      composeTestRule.onNodeWithTag("tolerance_option_1").assertIsSelected()
+      assertEquals(1.0, viewModel.uiState.value.preferences.alignmentToleranceDegrees, 1e-6)
 
       composeTestRule.onNodeWithTag("settings_calibration_guide_row").performScrollTo().performClick()
       composeTestRule.waitForIdle()
@@ -302,7 +310,7 @@ class QiblaProRobolectricTest {
       composeTestRule.onNodeWithTag("about_screen").assertIsDisplayed()
       composeTestRule.onNodeWithTag("ad_banner_slot").assertIsDisplayed()
       composeTestRule.onNodeWithText("QIBLA PRO").performScrollTo().assertIsDisplayed()
-      composeTestRule.onNodeWithText("Rao Muhammad Sarfraz").performScrollTo().assertIsDisplayed()
+      composeTestRule.onNodeWithText("راؤ محمد سرفراز").performScrollTo().assertIsDisplayed()
 
       val app = ApplicationProvider.getApplicationContext<Application>()
       val shadowApp = Shadows.shadowOf(app)
@@ -322,14 +330,14 @@ class QiblaProRobolectricTest {
       // Privacy Policy dialog opens cleanly
       composeTestRule.onNodeWithTag("privacy_policy_button").performScrollTo().performClick()
       composeTestRule.waitForIdle()
-      composeTestRule.onNodeWithText("رازداری کی پالیسی").assertIsDisplayed()
+      composeTestRule.onNodeWithText("پرائیویسی پالیسی (قبلہ پرو)").assertIsDisplayed()
     } finally {
       job.cancel()
     }
   }
 
   @Test
-  fun `viewmodel handles lifecycle, auto gps disable, and offline empty permission denied gracefully`() = runBlocking {
+  fun `viewmodel handles lifecycle, auto gps disable, and offline empty permission denied gracefully`() {
     val prefsFile = File(tempFolder.root, "qibla_vm_lifecycle_test.preferences_pb")
     val (repo, job) = createScopedRepo(prefsFile)
     val vm = QiblaViewModel(repo)
@@ -337,7 +345,11 @@ class QiblaProRobolectricTest {
     try {
       vm.onAppForeground()
       vm.setAutoGpsEnabled(false)
-      val state = vm.uiState.first { it.isPreferencesLoaded && !it.preferences.autoGpsEnabled }
+      composeTestRule.waitUntil(timeoutMillis = 5_000) {
+        val state = vm.uiState.value
+        state.isPreferencesLoaded && !state.preferences.autoGpsEnabled
+      }
+      val state = vm.uiState.value
       assertEquals(GpsStatusCode.AUTO_GPS_DISABLED, state.compass.gpsStatus)
       assertNull(state.compass.qiblaBearingDegrees)
       assertNull(state.compass.distanceToKaabaKm)
@@ -345,7 +357,7 @@ class QiblaProRobolectricTest {
 
       vm.onAppBackground()
     } finally {
-      job.cancelAndJoin()
+      runBlocking { job.cancelAndJoin() }
     }
   }
 }
